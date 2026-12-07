@@ -1,17 +1,14 @@
 import { inputsSchema } from '@cierra/domain';
 import { BadRequestException, Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AnalysesService } from './analyses.service.js';
-
-export const SAVES_PER_MINUTE = 10;
+import { RateLimitGuard } from './rate-limit.guard.js';
 
 @Controller('analyses')
 export class AnalysesController {
   constructor(@Inject(AnalysesService) private readonly analyses: AnalysesService) {}
 
   @Post()
-  @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: SAVES_PER_MINUTE, ttl: 60_000 } })
+  @UseGuards(RateLimitGuard)
   create(@Body() body: unknown) {
     const parsed = inputsSchema.safeParse(body);
     if (!parsed.success) {

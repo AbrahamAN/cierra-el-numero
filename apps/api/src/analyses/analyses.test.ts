@@ -7,7 +7,7 @@ import { Test } from '@nestjs/testing';
 import { AppModule } from '../app.module.js';
 import { CLOCK } from '../clock.js';
 import { configure } from '../configure.js';
-import { SAVES_PER_MINUTE } from './analyses.controller.js';
+import { SAVES_PER_MINUTE } from './rate-limit.guard.js';
 import { TTL_DAYS } from './analyses.service.js';
 import { createRepository } from './repository.provider.js';
 
