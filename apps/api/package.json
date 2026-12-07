@@ -1,0 +1,28 @@
+{
+  "name": "api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json && concurrently -k \"tsc -p tsconfig.json -w --preserveWatchOutput\" \"node --watch dist/main.js\"",
+    "start": "node dist/main.js",
+    "migrate": "node dist/analyses/postgres/migrate.js",
+    "test": "tsc -p tsconfig.json && node --no-experimental-require-module --test \"dist/**/*.test.js\" && node --no-experimental-require-module test/vercel-boot.mjs"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^12.6.3",
+    "@types/node": "^24.19.4",
+    "concurrently": "^10.1.0"
+  },
+  "dependencies": {
+    "@cierra/domain": "^1.0.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.4"
+  }
+}
