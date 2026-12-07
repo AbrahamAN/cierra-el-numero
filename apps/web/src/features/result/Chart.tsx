@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { YearPoint } from '@cierra/domain';
-import { money, shortMoney } from './format';
+import { money, shortMoney } from '../../shared/format';
 
 const HEIGHT = 260;
 const PAD = { top: 12, right: 24, bottom: 28, left: 64 };
 const LINES = [
-  { key: 'netRent', label: 'Alquiler neto', color: 'var(--series-1)' },
-  { key: 'installment', label: 'Cuota', color: 'var(--series-2)' },
+  { key: 'netRent', label: 'Alquiler neto', color: 'var(--color-series-rent)' },
+  { key: 'installment', label: 'Cuota', color: 'var(--color-series-payment)' },
 ] as const;
 
 /** Redondea hacia arriba a un paso fácil de leer: 1, 2, 2,5 o 5 por una potencia de diez. */
@@ -34,17 +34,18 @@ export function Chart({ data }: { data: YearPoint[] }) {
   const point = active === null ? null : data[Math.min(active, data.length - 1)];
 
   return (
-    <figure>
-      <figcaption>
+    <figure className="text-sm">
+      <figcaption className="mb-3 flex flex-wrap justify-between gap-2">
         <strong>Alquiler neto contra cuota, por mes, en pesos de hoy</strong>
-        <span className="legend">
+        <span className="flex gap-4 text-slate-500">
           {LINES.map((line) => (
-            <span key={line.key}><i style={{ background: line.color }} /> {line.label}</span>
+            <span key={line.key}><i className="inline-block size-2.5 rounded-sm" style={{ background: line.color }} /> {line.label}</span>
           ))}
         </span>
       </figcaption>
-      <div ref={box} className="plot">
+      <div ref={box} className="relative w-full overflow-hidden">
         <svg
+          className="block touch-pan-y [&_text]:fill-slate-500 [&_text]:text-[11px]"
           width={width}
           height={HEIGHT}
           role="img"
@@ -58,7 +59,7 @@ export function Chart({ data }: { data: YearPoint[] }) {
         >
           {[0, 1, 2, 3, 4].map((tick) => (
             <g key={tick}>
-              <line className="grid" x1={PAD.left} x2={width - PAD.right} y1={y(step * tick)} y2={y(step * tick)} />
+              <line className="stroke-slate-200" x1={PAD.left} x2={width - PAD.right} y1={y(step * tick)} y2={y(step * tick)} />
               <text x={PAD.left - 8} y={y(step * tick) + 4} textAnchor="end">{shortMoney(step * tick)}</text>
             </g>
           ))}
@@ -67,28 +68,28 @@ export function Chart({ data }: { data: YearPoint[] }) {
               <text key={p.year} x={x(i)} y={HEIGHT - 8} textAnchor="middle">Año {p.year}</text>
             ) : null,
           )}
-          {point && <line className="crosshair" x1={x(point.year - 1)} x2={x(point.year - 1)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />}
+          {point && <line className="stroke-slate-400 [stroke-dasharray:3_3]" x1={x(point.year - 1)} x2={x(point.year - 1)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />}
           {LINES.map((line) => (
             <polyline key={line.key} fill="none" stroke={line.color} strokeWidth={2} strokeLinejoin="round"
               points={data.map((p, i) => `${x(i)},${y(p[line.key])}`).join(' ')} />
           ))}
           {point && LINES.map((line) => (
-            <circle key={line.key} className="dot" cx={x(point.year - 1)} cy={y(point[line.key])} r={5} fill={line.color} />
+            <circle key={line.key} className="stroke-white stroke-2" cx={x(point.year - 1)} cy={y(point[line.key])} r={5} fill={line.color} />
           ))}
         </svg>
         {point && (
-          <div className="tooltip" style={x(point.year - 1) > width / 2 ? { left: PAD.left + 8 } : { right: PAD.right }}>
+          <div className="pointer-events-none absolute top-2 grid gap-1 rounded-lg border border-slate-200 bg-white p-2 text-xs shadow" style={x(point.year - 1) > width / 2 ? { left: PAD.left + 8 } : { right: PAD.right }}>
             <strong>Año {point.year}</strong>
             {LINES.map((line) => (
-              <span key={line.key}><i style={{ background: line.color }} /> {line.label}: {money(point[line.key])}</span>
+              <span key={line.key}><i className="inline-block size-2.5 rounded-sm" style={{ background: line.color }} /> {line.label}: {money(point[line.key])}</span>
             ))}
           </div>
         )}
       </div>
-      <details>
-        <summary>Ver como tabla</summary>
-        <div className="table">
-          <table>
+      <details className="mt-3">
+        <summary className="cursor-pointer text-slate-500">Ver como tabla</summary>
+        <div className="overflow-x-auto">
+          <table className="w-full whitespace-nowrap text-right tabular-nums [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-2 [&_td]:py-1 [&_th]:px-2">
             <thead><tr><th>Año</th><th>Alquiler neto</th><th>Cuota</th><th>Deuda</th><th>Flujo acumulado</th></tr></thead>
             <tbody>
               {data.map((p) => (
