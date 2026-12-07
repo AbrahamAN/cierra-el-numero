@@ -11,6 +11,8 @@
     "api": {
       "root": "apps/api/",
       "framework": "nestjs",
+      "entrypoint": "src/main.ts",
+      "outputDirectory": ".",
       "buildCommand": "cd ../.. && npm run build -w @cierra/domain && npm run build -w api && npm run migrate -w api"
     }
   },
