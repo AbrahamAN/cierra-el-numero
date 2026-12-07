@@ -6,12 +6,14 @@ import { Chart } from './Chart';
 import { EXAMPLES } from './examples';
 import { Amount, Slider } from './Field';
 import { date, money, percent, usd } from './format';
+import { fromHash, LIMITS, toHash } from './share';
 import { UnderTheHood } from './UnderTheHood';
 
 const signed = (value: number) => `${value > 0 ? '+' : ''}${percent(value)} por año`;
 
 export function App() {
-  const [inputs, setInputs] = useState<Inputs>(EXAMPLES[1].inputs);
+  const [inputs, setInputs] = useState<Inputs>(() => fromHash(window.location.hash) ?? EXAMPLES[1].inputs);
+  const [shared, setShared] = useState<{ url: string; copied: boolean } | null>(null);
   const [showHood, setShowHood] = useState(false);
   const market = useQuery({ queryKey: ['market'], queryFn: fetchMarket, staleTime: Infinity, retry: 1, refetchOnWindowFocus: false });
 
@@ -23,9 +25,17 @@ export function App() {
   const closes = result.monthlyFlow >= 0;
 
   const set = (key: keyof Inputs) => (value: number) => setInputs((current) => ({ ...current, [key]: value }));
-  const slider = (key: keyof Inputs, label: string, min: number, max: number, step: number, show: string) => (
-    <Slider label={label} min={min} max={max} step={step} show={show} value={inputs[key]} onChange={set(key)} />
+  const slider = (key: keyof Inputs, label: string, step: number, show: string) => (
+    <Slider label={label} min={LIMITS[key][0]} max={LIMITS[key][1]} step={step} show={show} value={inputs[key]} onChange={set(key)} />
   );
+
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}${toHash(inputs)}`;
+    window.history.replaceState(null, '', url);
+    const copied = await navigator.clipboard.writeText(url).then(() => true, () => false);
+    setShared({ url, copied });
+  };
+  const isShared = shared?.url.endsWith(toHash(inputs));
 
   const stats = [
     ['Cuota inicial', money(result.installment), 'sistema francés'],
@@ -70,15 +80,15 @@ export function App() {
           <Amount label="Precio (US$)" value={inputs.priceUsd} onChange={set('priceUsd')} />
           <Amount label="Alquiler mensual ($)" value={inputs.monthlyRentArs} onChange={set('monthlyRentArs')} />
           <h2>El crédito</h2>
-          {slider('financedPct', 'Parte financiada', 0, 80, 5, percent(inputs.financedPct))}
-          {slider('annualRatePct', 'Tasa anual sobre UVA (TNA)', 0, 15, 0.25, percent(inputs.annualRatePct))}
-          {slider('years', 'Plazo', 5, 30, 5, `${inputs.years} años`)}
+          {slider('financedPct', 'Parte financiada', 5, percent(inputs.financedPct))}
+          {slider('annualRatePct', 'Tasa anual sobre UVA (TNA)', 0.25, percent(inputs.annualRatePct))}
+          {slider('years', 'Plazo', 5, `${inputs.years} años`)}
           <h2>¿Y si sale distinto?</h2>
-          {slider('rentVsInflationPct', 'Alquiler vs. inflación', -8, 8, 0.5, signed(inputs.rentVsInflationPct))}
-          {slider('dollarVsInflationPct', 'Dólar vs. inflación', -8, 8, 0.5, signed(inputs.dollarVsInflationPct))}
-          {slider('vacantMonths', 'Meses sin inquilino por año', 0, 6, 1, String(inputs.vacantMonths))}
-          {slider('rentExpensesPct', 'Gastos sobre el alquiler', 0, 50, 1, percent(inputs.rentExpensesPct))}
-          {slider('purchaseCostsPct', 'Gastos de compra', 0, 15, 0.5, percent(inputs.purchaseCostsPct))}
+          {slider('rentVsInflationPct', 'Alquiler vs. inflación', 0.5, signed(inputs.rentVsInflationPct))}
+          {slider('dollarVsInflationPct', 'Dólar vs. inflación', 0.5, signed(inputs.dollarVsInflationPct))}
+          {slider('vacantMonths', 'Meses sin inquilino por año', 1, String(inputs.vacantMonths))}
+          {slider('rentExpensesPct', 'Gastos sobre el alquiler', 1, percent(inputs.rentExpensesPct))}
+          {slider('purchaseCostsPct', 'Gastos de compra', 0.5, percent(inputs.purchaseCostsPct))}
         </section>
 
         {complete ? (
@@ -97,6 +107,12 @@ export function App() {
                   <small>{note}</small>
                 </div>
               ))}
+            </div>
+            <div className="share">
+              <button onClick={share}>Compartir este análisis</button>
+              <span role="status">
+                {isShared && (shared!.copied ? '✓ Link copiado' : 'Copiá el link de la barra de direcciones')}
+              </span>
             </div>
             <section className="card"><Chart data={result.timeline} /></section>
           </div>

@@ -37,6 +37,11 @@ flowchart LR
 - **Alquiler neto:** alquiler menos meses vacíos y gastos.
 - **Recuperás tu plata:** valor de la propiedad, menos deuda, más flujo acumulado, menos el dinero inicial.
 
+## Compartir
+
+**Compartir este análisis** genera un link con los datos cargados. Viajan después del `#`, que el navegador no envía al servidor,
+pero cualquiera que reciba el link puede verlos.
+
 ## Qué no incluye
 
 Seguros, impuesto a las ganancias, gastos de venta, requisitos de ingresos del banco ni costo de oportunidad.
@@ -50,5 +55,6 @@ Si no responde, la app usa valores guardados y lo avisa.
 ## Hoja de ruta
 
 - [x] v1: calculadora, ejemplos, gráfico y Bajo el capó
-- [ ] v2: mapa, API en NestJS, PostgreSQL y link para compartir un análisis
+- [x] Link para compartir un análisis
+- [ ] v2: mapa, API en NestJS y PostgreSQL
 - [ ] v3: caché en Redis y comparación entre propiedades

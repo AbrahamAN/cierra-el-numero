@@ -51,5 +51,6 @@ th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--bor
 .hood ol > li { border-left: 3px solid var(--series-1); padding-left: 10px; }
 .hood ul { padding-left: 16px; color: var(--muted); overflow-wrap: anywhere; }
 .hood a { color: var(--series-1); }
+.share { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 footer { margin-top: 24px; }
 @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } .results { order: -1; } }
