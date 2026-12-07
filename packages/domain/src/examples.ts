@@ -1,4 +1,4 @@
-import type { Inputs } from './calc';
+import type { Inputs } from './calc.js';
 
 const defaults = {
   financedPct: 70, annualRatePct: 7, years: 20, purchaseCostsPct: 8,

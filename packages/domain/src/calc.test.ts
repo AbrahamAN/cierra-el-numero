@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { analyze, frenchPayment, remainingBalance, type Inputs } from './calc';
+import { analyze, frenchPayment, remainingBalance, type Inputs } from './calc.js';
 
 const base: Inputs = {
   priceUsd: 100_000, monthlyRentArs: 600_000, financedPct: 70, annualRatePct: 7, years: 20,

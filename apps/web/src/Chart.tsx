@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { YearPoint } from './calc';
+import type { YearPoint } from '@cierra/domain';
 import { money, shortMoney } from './format';
 
 const HEIGHT = 260;

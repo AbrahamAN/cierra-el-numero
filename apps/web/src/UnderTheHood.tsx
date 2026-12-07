@@ -1,5 +1,5 @@
 import { SERIES, seriesUrl, type Observation } from './bcra';
-import type { Analysis, Inputs } from './calc';
+import type { Analysis, Inputs } from '@cierra/domain';
 import { date, integer, money, percent } from './format';
 
 interface Props {

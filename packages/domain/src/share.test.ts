@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { EXAMPLES } from './examples';
-import { fromHash, toHash } from './share';
+import { EXAMPLES } from './examples.js';
+import { fromHash, toHash } from './share.js';
 
 test('un link reconstruye el mismo análisis', () => {
   for (const { inputs } of EXAMPLES) {

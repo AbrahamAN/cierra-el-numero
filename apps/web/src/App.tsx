@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchMarket, SERIES } from './bcra';
-import { analyze, type Inputs } from './calc';
+import { analyze, EXAMPLES, fromHash, LIMITS, toHash, type Inputs } from '@cierra/domain';
 import { Chart } from './Chart';
-import { EXAMPLES } from './examples';
 import { Amount, Slider } from './Field';
 import { date, money, percent, usd } from './format';
-import { fromHash, LIMITS, toHash } from './share';
 import { UnderTheHood } from './UnderTheHood';
 
 const signed = (value: number) => `${value > 0 ? '+' : ''}${percent(value)} por año`;

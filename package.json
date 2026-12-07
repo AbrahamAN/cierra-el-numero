@@ -1,27 +1,19 @@
 {
   "name": "cierra-el-numero",
   "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -p tsconfig.json && vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@tanstack/react-query": "^5.108.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "~5.9",
-    "vite": "^8.4.1",
-    "vitest": "^5.1.2"
-  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "engines": {
     "node": "24.x"
+  },
+  "scripts": {
+    "dev": "npm run build -w @cierra/domain && npm run dev -w web",
+    "build": "npm run build -w @cierra/domain && npm run build -w web",
+    "test": "npm run build -w @cierra/domain && npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~5.9"
   }
 }
