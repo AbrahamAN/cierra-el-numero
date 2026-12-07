@@ -8,7 +8,7 @@
     "dev": "tsc -p tsconfig.json && concurrently -k \"tsc -p tsconfig.json -w --preserveWatchOutput\" \"node --watch dist/main.js\"",
     "start": "node dist/main.js",
     "migrate": "node dist/analyses/postgres/migrate.js",
-    "test": "tsc -p tsconfig.json && node --no-experimental-require-module --test \"dist/**/*.test.js\""
+    "test": "tsc -p tsconfig.json && node --no-experimental-require-module --test \"dist/**/*.test.js\" && node --no-experimental-require-module test/vercel-boot.mjs"
   },
   "devDependencies": {
     "@nestjs/testing": "^12.6.3",
