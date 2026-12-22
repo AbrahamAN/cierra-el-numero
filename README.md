@@ -1,77 +1,78 @@
 # ¿Cierra el número?
 
-**[Probalo en vivo: cierra-el-numero.vercel.app](https://cierra-el-numero.vercel.app/)**
+**[Try it live: cierra-el-numero.vercel.app](https://cierra-el-numero.vercel.app/)** (the app is in Spanish)
 
-Analizá una compra para alquilar con crédito hipotecario UVA, paso a paso: si el alquiler cubre la cuota, cuánta plata
-necesitás para entrar y qué pasa si el escenario cambia. El botón **Bajo el capó** muestra de dónde sale cada dato.
+*"¿Cierra el número?"* means "Do the numbers add up?". It analyzes a buy-to-let purchase in Argentina with a UVA
+(inflation-indexed) mortgage, step by step: whether the rent covers the payment, how much cash you need to get in,
+and what happens if the scenario changes. The **Bajo el capó** ("Under the hood") button shows where each figure comes from.
 
-> Son escenarios, no asesoramiento financiero.
+> These are scenarios, not financial advice.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
   W[web: React + TanStack Query] -->|/api| A[api: NestJS]
-  A -->|puerto MarketDataSource| B[BCRA]
-  A -->|puerto AnalysisRepository| P[(PostgreSQL)]
-  D[domain: cálculo y esquemas Zod] -.-> W
+  A -->|MarketDataSource port| B[BCRA, Central Bank]
+  A -->|AnalysisRepository port| P[(PostgreSQL)]
+  D[domain: calculations and Zod schemas] -.-> W
   D -.-> A
 ```
 
-| Carpeta | Qué tiene |
+| Folder | What's inside |
 | --- | --- |
-| `packages/domain` | Cálculo, límites y esquemas. Sin React ni Nest. |
-| `apps/api` | Datos del BCRA y análisis guardados. |
-| `apps/web` | Asistente y resultado, organizado por función. |
+| `packages/domain` | Calculations, limits and schemas. No React, no Nest. |
+| `apps/api` | Central Bank data and saved analyses. |
+| `apps/web` | Wizard and results, organized by feature. |
 
-## Decisiones
+## Decisions
 
-- **Dominio compartido:** la web y la API validan con el mismo esquema Zod, así no se contradicen.
-- **El cálculo corre en el navegador:** responde al instante y sigue andando si la API falla.
-- **Puertos y adaptadores solo donde hay algo externo:** el BCRA y la base de datos. En tests y en local se usa un repositorio en memoria.
-- **BCRA con caché:** se guarda una hora; si el BCRA falla se usa el último dato bueno y se avisa.
-- **Producción sin `DATABASE_URL` no arranca:** guardar en memoria perdería los links sin avisar.
-- **Links cortos con salida de emergencia:** si no se puede guardar, el análisis viaja después del `#`.
+- **Shared domain:** the web app and the API validate with the same Zod schema, so they can't disagree.
+- **Calculations run in the browser:** results are instant and the app keeps working if the API fails.
+- **Ports and adapters only where something is external:** the Central Bank and the database. Tests and local development use an in-memory repository.
+- **Cached Central Bank data:** kept for one hour; if the bank's API fails, the last good value is used and the app says so.
+- **Production won't start without `DATABASE_URL`:** saving in memory would silently lose links.
+- **Short links with a fallback:** if saving fails, the analysis travels after the `#` in the URL.
 
-## Cómo correrlo
+## Running it
 
-Necesitás Node.js 24. No hace falta PostgreSQL: sin `DATABASE_URL` los análisis quedan en memoria.
+You need Node.js 24. PostgreSQL is not required: without `DATABASE_URL`, analyses are kept in memory.
 
 ```bash
 npm install
 npm run dev
 ```
 
-`npm test` corre los tests y `npm run build` compila los tres paquetes. El test del adaptador PostgreSQL corre
-si existe `TEST_DATABASE_URL` (en CI hay una base de servicio).
+`npm test` runs the tests and `npm run build` compiles the three packages. The PostgreSQL adapter test runs
+when `TEST_DATABASE_URL` is set (CI provides a database service).
 
 ## API
 
-| Método | Ruta | |
+| Method | Path | |
 | --- | --- | --- |
-| GET | `/api/market` | UVA y dólar, con fecha y origen del dato |
-| POST | `/api/analyses` | Guarda los números de un análisis por 90 días |
-| GET | `/api/analyses/:id` | Lo recupera |
+| GET | `/api/market` | UVA and US dollar values, with their date and origin |
+| POST | `/api/analyses` | Saves the figures of an analysis for 90 days |
+| GET | `/api/analyses/:id` | Retrieves it |
 
-## Publicar en Vercel
+## Deploying to Vercel
 
-`vercel.json` define dos servicios (Vercel Services, en beta): la web en `/` y la API en `/api`.
-Hace falta una base PostgreSQL y la variable `DATABASE_URL`; las migraciones corren al compilar.
+`vercel.json` defines two services (Vercel Services, in beta): the web app at `/` and the API at `/api`.
+It needs a PostgreSQL database and the `DATABASE_URL` variable; migrations run during the build.
 
-## Cómo calcula
+## How it calculates
 
-- Todo está en **pesos de hoy**. La cuota UVA acompaña la inflación, así que se mantiene constante; importa cuánto se mueven el alquiler y el dólar respecto de ella.
-- Crédito con **sistema francés**; la tasa es un supuesto editable.
-- **Alquiler neto:** alquiler menos meses vacíos y gastos.
-- **Recuperás tu plata:** valor de la propiedad, menos deuda, más flujo acumulado, menos el dinero inicial.
+- Everything is in **today's pesos**. The UVA payment follows inflation, so it stays constant; what matters is how rent and the dollar move relative to it.
+- **French amortization**; the interest rate is an editable assumption.
+- **Net rent:** rent minus vacant months and expenses.
+- **Getting your money back:** property value, minus debt, plus accumulated cash flow, minus the initial cash.
 
-## Privacidad y límites
+## Privacy and limits
 
-- Al compartir se guardan solo los números del análisis. Cualquiera con el link puede verlos.
-- El límite de peticiones vive en memoria, así que en serverless es parcial: cada instancia cuenta por su lado.
-- No incluye seguros, impuesto a las ganancias, gastos de venta, requisitos de ingresos del banco ni costo de oportunidad.
-- Los ejemplos son inventados.
+- Sharing stores only the figures of the analysis. Anyone with the link can see them.
+- The rate limit lives in memory, so on serverless it is partial: each instance counts on its own.
+- It doesn't include insurance, income tax, selling costs, the bank's income requirements or opportunity cost.
+- The examples are made up.
 
-## Datos
+## Data
 
-[API de estadísticas del BCRA](https://www.bcra.gob.ar/en/central-bank-api-catalog/): UVA (variable 31) y dólar minorista vendedor (variable 4).
+[BCRA statistics API](https://www.bcra.gob.ar/en/central-bank-api-catalog/): UVA (variable 31) and retail US dollar selling rate (variable 4).
